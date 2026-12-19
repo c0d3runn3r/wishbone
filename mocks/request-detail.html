@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FR-118 · Stockroom │ Warn before a purchase order exceeds the spend approval</title>
-<meta name="claude:search" content="A clickable mock of a feature request detail page in a request-tracking web app. Shows the request title beside its product name, a progress bar across six stages, an AI recommendation with fit, value and risk scores, the request text with highlighted comment anchors, a comment rail and a collapsible log. Proceed, Return and Reject buttons change the status, and the page has light and dark modes.">
+<meta name="claude:search" content="A clickable mock of a feature request detail page in a request-tracking web app. Shows the request title beside its product name, a progress bar across seven stages, an AI recommendation with fit, value and risk scores, the request text with highlighted comment anchors, compact comment threads and a collapsible log. The owner writes notes, then approves, returns for comment or rejects; approving shows a prompt to copy into a coding assistant and a list of mock rounds.">
 <script>
 (function(){var e=document.documentElement,m="system",t="default";
 try{m=localStorage.getItem("wb-mode")||m;t=localStorage.getItem("wb-theme")||t}catch(_){}
@@ -68,7 +68,7 @@ h1 .div{color:var(--border);font-weight:300;margin:0 .35em}
 .fill{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:99px;transition:width .5s ease,background .3s}
 .progress.shipped .fill{background:var(--ok)}
 .progress.declined .fill{background:var(--danger)}
-.steps{display:grid;grid-template-columns:repeat(6,1fr);margin-top:8px;font-size:12px;color:var(--muted)}
+.steps{display:grid;grid-template-columns:repeat(7,1fr);margin-top:8px;font-size:12px;color:var(--muted)}
 .step{display:flex;align-items:flex-start;gap:4px;line-height:1.25}
 .step .ck{flex:none;width:14px;height:14px;margin-top:1px;color:var(--accent)}
 .progress.shipped .step .ck{color:var(--ok)}
@@ -87,7 +87,8 @@ h1 .div{color:var(--border);font-weight:300;margin:0 .35em}
 
 /* Recommendation */
 .rec-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.verdict{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:15px;padding:4px 10px;border-radius:99px;background:var(--ok-soft);color:var(--ok)}
+.rec-head h2{margin:0;font-size:15px;font-weight:600}
+.rec-head h2 b{color:var(--ok);font-weight:700}
 .rec-by{font-size:12px;color:var(--muted);margin-left:auto}
 .rec p{margin:10px 0 0}
 details.spin{border-top:1px solid var(--border);margin-top:14px}
@@ -114,7 +115,27 @@ details[open]>summary .chev{transform:rotate(180deg)}
 .btn.danger{color:var(--danger)}
 .act-hint{font-size:12px;color:var(--muted);margin-top:8px}
 .decided{display:none;font-size:14px}
-.decided.show{display:block}
+.decided.show{display:block;margin-top:14px}
+
+/* Owner notes */
+.notes{margin-top:16px;border-top:1px solid var(--border);padding-top:14px}
+.notes label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.notes textarea{width:100%;min-height:76px;border:1px solid var(--border);border-radius:10px;background:var(--sunk);color:var(--text);padding:9px 11px;font:inherit;font-size:16px;line-height:1.45;resize:vertical}
+.notes textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.sent-note{margin:10px 0 0;padding:8px 10px;border-left:3px solid var(--accent);background:var(--sunk);border-radius:0 8px 8px 0;font-size:14px}
+.prompt{margin-top:12px;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.prompt .ph{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--sunk);font-size:13px;font-weight:600}
+.prompt .ph button{margin-left:auto;height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);font-size:13px;font-weight:600}
+.prompt pre{margin:0;padding:12px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap}
+/* Mocks */
+.mocks{display:none}.mocks.show{display:block}
+.round{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border);font-size:14px}
+.round:first-of-type{border-top:0}
+.round .muted{font-size:13px}
+.round a{margin-left:auto;font-weight:600;white-space:nowrap}
+.dotpulse::after{content:"…";animation:dp 1.2s steps(4) infinite;display:inline-block;width:1em;overflow:hidden;vertical-align:bottom}
+@keyframes dp{0%{width:0}100%{width:1em}}
+@media (prefers-reduced-motion:reduce){.dotpulse::after{animation:none}}
 
 /* Request */
 .req-body p{margin:0 0 12px}
@@ -136,14 +157,15 @@ mark.anchor.hot{outline:2px solid var(--accent);outline-offset:1px}
 .rail h3{margin:0 0 10px;font-size:14px;display:flex;align-items:center}
 .rail h3 .muted{font-weight:400;margin-left:6px}
 .rail h3 button{margin-left:auto;font-size:13px;border:0;background:none;color:var(--accent);font-weight:600;padding:6px 0}
-.thread{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:12px;scroll-margin:80px}
+.thread{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:10px;scroll-margin:80px}
 .thread.hot{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .thread .quote{font-size:12px;color:var(--muted);border-left:3px solid #ca8a04;padding-left:8px;margin-bottom:10px;cursor:pointer}
-.c{display:flex;gap:10px}.c+.c{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border)}
-.c .av{flex:none;width:26px;height:26px;border-radius:99px;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff}
-.c .hd{font-size:13px}.c .hd b{font-weight:600}.c .hd span{color:var(--muted);font-size:12px;margin-left:4px}
-.c p{margin:2px 0 0;font-size:14px}
-.reply{margin-top:10px;width:100%;border:1px solid var(--border);background:var(--sunk);border-radius:8px;padding:8px 10px;font-size:14px;color:var(--muted);text-align:left}
+.c{margin:0;font-size:14px;line-height:1.45}.c+.c{margin-top:6px}
+.c b{font-weight:600}.c b::after{content:" "}
+.c time{color:var(--muted);font-size:12px;white-space:nowrap}
+.to{font-size:11px;font-weight:600;color:var(--muted);border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-right:4px;white-space:nowrap}
+.to.cl{color:var(--accent);border-color:var(--accent)}
+.reply{margin-top:8px;width:100%;border:1px solid var(--border);background:var(--sunk);border-radius:8px;padding:8px 10px;font-size:14px;color:var(--muted);text-align:left}
 .resolved{font-size:12px;color:var(--muted);text-align:center;margin-top:4px}
 
 /* Log */
@@ -259,8 +281,7 @@ dialog .row{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
       <!-- Recommendation -->
       <section class="card pad rec" id="rec" aria-labelledby="recK">
         <div class="rec-head">
-          <span class="kicker" id="recK">Recommendation</span>
-          <span class="verdict"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Approve</span>
+          <h2 id="recK">Recommendation: <b>✓ Approve</b></h2>
           <span class="rec-by">Claude · evaluated Dec 15, 9:51 AM · on v2</span>
         </div>
         <p>Stockroom already has both numbers: the approved amount and the PO's running total. Show the remaining amount on the PO as it is built, warn when a line would go over, and require a reason to send it anyway. Hard-blocking sends would be a bigger change to the approval path; do that later if the warning isn't enough.</p>
@@ -282,15 +303,25 @@ dialog .row{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
           </div>
         </details>
 
-        <div style="margin-top:16px" id="deskActions">
-          <div class="actions">
-            <button class="btn primary" data-act="proceed">Proceed</button>
-            <button class="btn" data-act="return">Return</button>
+        <div id="deskActions">
+          <div class="notes">
+            <label for="ownNote">Your notes</label>
+            <textarea id="ownNote" placeholder="Direction for the mocks, or questions for Alex">I like this, but we'll do it with an inline ✓ or ✗ that fills in on each line as it's added. While a line is being entered or calculated, show an ellipsis (…).</textarea>
+          </div>
+          <div class="actions" style="margin-top:12px">
+            <button class="btn primary" data-act="proceed">Approve</button>
+            <button class="btn" data-act="return">Return for comment</button>
             <button class="btn danger" data-act="reject">Reject</button>
           </div>
-          <div class="act-hint">Proceed has Claude draft an implementation prompt and decision cards for you.</div>
+          <div class="act-hint">Approve sends your notes to Claude for the mocks. Return sends them to Alex.</div>
         </div>
         <div class="decided" id="decided"></div>
+      </section>
+
+      <!-- Mocks -->
+      <section class="card pad mocks" id="mocks" aria-labelledby="mkK">
+        <div style="display:flex;align-items:center;margin-bottom:6px"><span class="kicker" id="mkK">Mocks</span><span class="ver" style="margin-left:auto" id="mkState">Alex: locked</span></div>
+        <div id="rounds"><div class="round"><span class="muted dotpulse">Waiting for round 1 from Claude</span></div></div>
       </section>
 
       <!-- The request -->
@@ -337,30 +368,30 @@ dialog .row{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 
       <div class="thread" id="t1">
         <div class="quote" data-t="t1">"warn me right there, and don't let the PO be sent until someone…"</div>
-        <div class="c"><div class="av" style="background:#0891b2">SO</div><div><div class="hd"><b>Sam Ortiz</b><span>Developer · Dec 15</span></div><p>Warn, or actually block? Blocking means building an override for whoever holds approval rights.</p></div></div>
-        <div class="c"><div class="av" style="background:#ea580c">AR</div><div><div class="hd"><b>Alex Rivera</b><span>Dec 15</span></div><p>A warning plus a required reason would cover 90% of it for me.</p></div></div>
+        <p class="c"><b>Sam:</b>Warn, or actually block? Blocking means building an override for whoever holds approval rights. <time>Dec 15</time></p>
+        <p class="c"><b>Alex:</b>A warning plus a required reason would cover 90% of it for me. <time>Dec 15</time></p>
         <button class="reply" type="button">Reply…</button>
       </div>
 
       <div class="thread" id="t2">
         <div class="quote" data-t="t2">"freight and tax too, since that's usually what pushes us over"</div>
-        <div class="c"><div class="av" style="background:var(--accent);color:var(--accent-fg)">MA</div><div><div class="hd"><b>Morgan</b><span>Owner · Dec 16</span></div><p>Freight is often unknown until the vendor confirms. Could we use an estimate field?</p></div></div>
+        <p class="c"><b>Morgan:</b><span class="to">→ Alex</span>Freight is often unknown until the vendor confirms. Could we use an estimate field? <time>Dec 16</time></p>
         <button class="reply" type="button">Reply…</button>
       </div>
     </aside>
   </div>
 </main>
 
-<div class="mockbar">Mock 2 of 7 · Request detail · <button type="button" id="reset">Reset to Evaluated</button></div>
+<div class="mockbar">Mock 2 · Request detail · <button type="button" id="reset">Reset to Evaluated</button> · <button type="button" id="simRound" hidden>Simulate: Claude posts round 1</button></div>
 
 <!-- Phone: actions pinned to the thumb -->
 <div class="dock" id="dock">
   <div class="actions">
-    <button class="btn primary" data-act="proceed">Proceed</button>
+    <button class="btn primary" data-act="proceed">Approve</button>
     <button class="btn" data-act="return">Return</button>
     <button class="btn danger" data-act="reject">Reject</button>
   </div>
-  <div class="hint">Proceed drafts an implementation prompt and decision cards.</div>
+  <div class="hint">Your notes go with Approve (to Claude) or Return (to Alex).</div>
 </div>
 
 <dialog id="dlgReject"><form method="dialog">
@@ -372,13 +403,12 @@ dialog .row{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 </form></dialog>
 
 <dialog id="dlgReturn"><form method="dialog">
-  <h2>Return FR-118</h2>
-  <p>Send it back without a decision.</p>
+  <h2>Return FR-118 for comment</h2>
+  <p>No decision yet. Your notes go with it.</p>
   <div class="opts">
-    <label class="opt"><input type="radio" name="to" checked><div>To Alex for more info<span>They get your question; status goes back to Submitted.</span></div></label>
-    <label class="opt"><input type="radio" name="to"><div>To Claude for more research<span>Your note guides the next research pass.</span></div></label>
+    <label class="opt"><input type="radio" name="to" checked><div>To Alex<span>Alex can comment and edit; status goes back to Submitted.</span></div></label>
+    <label class="opt"><input type="radio" name="to"><div>To Claude for more research<span>Your notes guide the next research pass.</span></div></label>
   </div>
-  <textarea placeholder="What's missing…"></textarea>
   <div class="row"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok">Return</button></div>
 </form></dialog>
 
@@ -405,7 +435,7 @@ dialog .row{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
   paint();
 
   // Progress bar
-  var STAGES=["Submitted","Researched","Evaluated","Approved","In progress","Shipped"];
+  var STAGES=["Submitted","Researched","Evaluated","Approved","Mocks","In progress","Shipped"];
   var CK='<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
   function setStatus(status,at){
     var p=$("#progress"),declined=status==="Declined",shipped=status==="Shipped",i=STAGES.indexOf(declined?at:status);
@@ -429,6 +459,9 @@ dialog .row{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
   $("#addC").onclick=function(){toast("Select text in the request to anchor a comment")};
 
   // Owner actions
+  var PROMPT="I just approved FR-118 in Wishbone. Read it, including my notes, then build mocks and post them to Wishbone as round 1.";
+  var MOCK_URL="https://claude.ai/artifact/1FbT5nRyihtJF47SVfMzqn";
+  function esc(x){return x.replace(/[&<>"']/g,function(c){return "&#"+c.charCodeAt(0)+";"})}
   function toast(msg){var t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},2600)}
   function now(){return "Dec 18, "+new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}
   function decide(html,logText){
@@ -438,7 +471,15 @@ dialog .row{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
   }
   $$("[data-act]").forEach(function(b){b.onclick=function(){
     var a=b.dataset.act;
-    if(a==="proceed"){setStatus("Approved");decide('<b style="color:var(--ok)">Proceeded</b> by you just now. Claude is drafting the implementation prompt and decision cards…','Proceeded by Morgan → Approved');toast("Approved. Drafting implementation prompt…")}
+    if(a==="proceed"){
+      var n=esc($("#ownNote").value.trim());
+      setStatus("Approved");
+      decide('<b style="color:var(--ok)">Approved</b> by you just now.'+(n?'<p class="sent-note"><span class="to cl">→ Claude</span>'+n+'</p>':'')+
+        '<div class="prompt"><div class="ph">Paste into Claude Code, in the Stockroom repo<button type="button" id="cpy">Copy</button></div><pre id="pr">'+PROMPT+'</pre></div>',
+        'Approved by Morgan'+(n?' with notes':'')+' → waiting for mocks');
+      $("#cpy").onclick=function(){var b=this;navigator.clipboard.writeText($("#pr").textContent).then(function(){b.textContent="Copied"},function(){toast("Copy was blocked: select the text instead")})};
+      $("#mocks").classList.add("show");$("#simRound").hidden=false;
+    }
     if(a==="reject"){$("#dlgReject").showModal()}
     if(a==="return"){$("#dlgReturn").showModal()}
   }});
@@ -448,10 +489,16 @@ dialog .row{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
     decide('<b style="color:var(--danger)">Rejected</b> by you just now. Alex has been emailed the reason.','Rejected by Morgan: "'+r.replace(/</g,"&lt;")+'"');toast("Declined. Alex notified.");
   });
   $("#dlgReturn").addEventListener("close",function(){
-    if(this.returnValue!=="ok")return;setStatus("Submitted");
-    decide('<b>Returned</b> by you just now. Waiting on Alex.','Returned by Morgan to Alex for more info');toast("Returned to Alex");
+    if(this.returnValue!=="ok")return;var n=esc($("#ownNote").value.trim()),al=$('#dlgReturn input[name=to]').checked;
+    setStatus(al?"Submitted":"Researched");
+    decide('<b>Returned</b> to '+(al?'Alex for comment':'Claude for research')+' just now.'+(n?'<p class="sent-note"><span class="to'+(al?'':' cl')+'">→ '+(al?'Alex':'Claude')+'</span>'+n+'</p>':''),'Returned by Morgan to '+(al?'Alex for comment':'Claude for research'));toast(al?"Returned to Alex":"Sent back to Claude");
   });
   $("#reset").onclick=function(){location.reload()};
+  $("#simRound").onclick=function(){
+    setStatus("Mocks");this.hidden=true;
+    $("#rounds").innerHTML='<div class="round"><b>Round 1</b><span class="muted">2 variants · posted by Claude · just now</span><a href="'+MOCK_URL+'">Review →</a></div>';
+    var li=document.createElement("li");li.innerHTML="<time>"+now()+"</time><span>Claude posted mock round 1 (2 variants)</span>";$("#log").appendChild(li);
+  };
 })();
 </script>
 </body>

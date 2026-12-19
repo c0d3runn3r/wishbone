@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FR-118 · Mock round 1</title>
+<meta name="claude:search" content="A clickable mock of a design review screen: a hosted UI mock of a purchase order builder sits under a full-width review toolbar. Reviewers drop numbered pins or drag boxes on the mock, address each comment to the AI or to the requester, switch variants and rounds, lock or open commenting for the requester, and copy a prompt for the next round.">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* ===== Injected by Wishbone (everything under #wb-*) ===== */
+#wb-bar{--b:#18181b;--b2:#27272a;--bl:#3f3f46;--t:#fafafa;--m:#a1a1aa;--a:#60a5fa;--ok:#4ade80;
+  position:fixed;inset:0 0 auto 0;z-index:2147483000;height:48px;background:var(--b);color:var(--t);display:flex;align-items:center;gap:6px;padding:0 10px;font:13px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;border-bottom:1px solid #000}
+#wb-bar a{color:var(--t);text-decoration:none}
+#wb-bar .wb-brand{font-weight:700;padding:0 6px}
+#wb-bar .wb-sep{width:1px;height:22px;background:var(--bl);margin:0 4px;flex:none}
+#wb-bar .wb-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34ch}
+#wb-bar .wb-title b{color:var(--m);font-weight:600;margin-right:6px}
+#wb-bar .wb-b{height:34px;padding:0 10px;border-radius:8px;border:1px solid transparent;background:none;color:var(--t);display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px}
+#wb-bar .wb-b:hover{background:var(--b2)}
+#wb-bar .wb-b:focus-visible{outline:2px solid var(--a);outline-offset:1px}
+#wb-bar .wb-b[aria-pressed=true]{background:var(--a);color:#0b1220;font-weight:600}
+#wb-bar .wb-b.ol{border-color:var(--bl)}
+#wb-bar .wb-b.go{background:var(--ok);color:#052e16;font-weight:700}
+#wb-bar .wb-b[disabled]{opacity:.45;cursor:not-allowed}
+#wb-bar .wb-seg{display:flex;background:var(--b2);border-radius:8px;padding:2px}
+#wb-bar .wb-seg button{height:30px;min-width:30px;border:0;background:none;color:var(--m);border-radius:6px;font-size:13px;font-weight:600;padding:0 8px}
+#wb-bar .wb-seg button[aria-pressed=true]{background:var(--bl);color:var(--t)}
+#wb-bar .wb-n{background:var(--bl);border-radius:99px;padding:0 6px;font-size:11px;font-weight:700}
+#wb-bar .wb-sp{flex:1}
+#wb-bar .wb-lock{color:var(--m)}
+#wb-bar .wb-lock.open{color:var(--ok)}
+.wb-pop{position:fixed;z-index:2147483002;background:#18181b;color:#fafafa;border:1px solid #3f3f46;border-radius:12px;box-shadow:0 16px 40px #0008;padding:12px;width:min(360px,calc(100vw - 16px));font:13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:none}
+.wb-pop.show{display:block}
+.wb-pop h4{margin:0 0 6px;font-size:13px}
+.wb-pop p{margin:0 0 8px;color:#a1a1aa}
+.wb-pop pre{margin:0 0 10px;padding:10px;background:#09090b;border:1px solid #27272a;border-radius:8px;font:12.5px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap}
+.wb-pop textarea{width:100%;min-height:72px;background:#09090b;color:#fafafa;border:1px solid #3f3f46;border-radius:8px;padding:8px;font:inherit;font-size:16px;resize:vertical}
+.wb-pop textarea:focus{outline:2px solid #60a5fa;outline-offset:-1px}
+.wb-pop .row{display:flex;gap:8px;align-items:center;margin-top:8px}
+.wb-pop .row .sp{flex:1}
+.wb-pop .pb{height:34px;padding:0 12px;border-radius:8px;border:1px solid #3f3f46;background:#27272a;color:#fafafa;font-weight:600;font-size:13px}
+.wb-pop .pb.pri{background:#60a5fa;border-color:#60a5fa;color:#0b1220}
+.wb-pop .opt{display:block;width:100%;text-align:left;border:0;background:none;color:#fafafa;padding:8px;border-radius:8px}
+.wb-pop .opt:hover{background:#27272a}
+.wb-pop .opt span{display:block;color:#a1a1aa;font-size:12px}
+.wb-to{display:flex;background:#27272a;border-radius:8px;padding:2px}
+.wb-to button{height:28px;border:0;background:none;color:#a1a1aa;border-radius:6px;padding:0 10px;font-size:12px;font-weight:600}
+.wb-to button[aria-pressed=true]{background:#3f3f46;color:#fafafa}
+
+#wb-panel{position:fixed;top:48px;right:0;bottom:0;width:320px;z-index:2147483001;background:#fff;color:#18181b;border-left:1px solid #e4e4e7;box-shadow:-8px 0 24px #0001;display:none;flex-direction:column;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+#wb-panel.show{display:flex}
+#wb-panel .ph{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #e4e4e7}
+#wb-panel .ph b{font-size:14px}
+#wb-panel .ph .wb-to{background:#f4f4f5;margin-left:auto}
+#wb-panel .ph .wb-to button{color:#71717a}
+#wb-panel .ph .wb-to button[aria-pressed=true]{background:#fff;color:#18181b;box-shadow:0 1px 2px #0002}
+#wb-list{overflow:auto;padding:4px 12px 12px;flex:1}
+.wb-c{display:flex;gap:8px;padding:8px 0;border-bottom:1px solid #f4f4f5;cursor:pointer}
+.wb-c.hot{background:#eff6ff;margin:0 -12px;padding:8px 12px}
+.wb-c .k{flex:none;width:20px;height:20px;border-radius:99px;background:#2563eb;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;margin-top:1px}
+.wb-c.al .k{background:#ea580c}
+.wb-c p{margin:0}
+.wb-c b{font-weight:600}
+.wb-c .to{font-size:11px;font-weight:600;color:#71717a;border:1px solid #e4e4e7;border-radius:4px;padding:0 4px;margin:0 4px;white-space:nowrap}
+.wb-c .to.cl{color:#2563eb;border-color:#93c5fd}
+.wb-c time{color:#a1a1aa;font-size:12px;white-space:nowrap}
+.wb-c.done p{color:#a1a1aa;text-decoration:line-through}
+#wb-panel .pf{padding:10px 12px;border-top:1px solid #e4e4e7;font-size:12px;color:#71717a}
+
+#wb-layer{position:absolute;inset:0;pointer-events:none;z-index:2147482000}
+.wb-pin{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:99px 99px 99px 2px;background:#2563eb;color:#fff;font:700 11px/24px -apple-system,sans-serif;text-align:center;box-shadow:0 2px 6px #0004,0 0 0 2px #fff;pointer-events:auto;cursor:pointer;transform:rotate(0)}
+.wb-pin.al{background:#ea580c}
+.wb-pin.hot{outline:3px solid #facc15;outline-offset:2px}
+.wb-box{position:absolute;border:2px dashed #2563eb;background:#2563eb14;border-radius:6px;pointer-events:none}
+.wb-box.al{border-color:#ea580c;background:#ea580c14}
+.wb-box.hot{border-style:solid}
+.wb-box .wb-pin{left:0;top:0}
+body.wb-placing #wb-mock,body.wb-placing #wb-mock *{cursor:crosshair!important}
+body.wb-placing #wb-mock{outline:2px solid #60a5fa;outline-offset:-2px}
+.wb-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#18181b;color:#fafafa;padding:9px 14px;border-radius:10px;font:13px -apple-system,sans-serif;opacity:0;transition:.2s;z-index:2147483003;pointer-events:none}
+.wb-toast.show{opacity:1}
+@media (max-width:860px){
+  #wb-bar .wb-title,#wb-bar .wb-hide{display:none}
+  #wb-panel{width:100%;top:auto;height:55vh;border-left:0;border-top:1px solid #e4e4e7}
+}
+@media (max-width:520px){#wb-bar .wb-lbl{display:none}#wb-bar{gap:3px;padding:0 6px}}
+body.wb-has-bar{padding-top:48px}
+@media (min-width:861px){body.wb-panel-open #wb-mock{margin-right:320px}}
+/* ===== end injected ===== */
+
+/* ===== The mock itself (written by Claude Code, round 1) ===== */
+#wb-mock{position:relative;background:#f5f6f4;color:#1c1f1a;min-height:calc(100vh - 48px)}
+.sr-top{background:#1f3a2c;color:#e8efe9;height:52px;display:flex;align-items:center;gap:22px;padding:0 20px;font-size:14px}
+.sr-top b{font-size:16px;letter-spacing:-.01em}
+.sr-top span{opacity:.7}
+.sr-main{max-width:1000px;margin:0 auto;padding:22px 20px 60px}
+.sr-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.sr-h h1{margin:0;font-size:22px;letter-spacing:-.01em}
+.sr-h .ap{font-size:13px;color:#5b6157}
+.rem{margin:16px 0;padding:14px 16px;background:#fff;border:1px solid #dfe3dc;border-radius:10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
+.rem .big{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.rem .of{color:#5b6157;font-size:13px}
+.rem .meter{flex:1 1 220px;height:8px;border-radius:99px;background:#e7ebe4;overflow:hidden}
+.rem .meter i{display:block;height:100%;background:#2f7a4f;border-radius:99px}
+.rem .warn{color:#b42318;font-size:13px;font-weight:600}
+table.po{width:100%;border-collapse:collapse;background:#fff;border:1px solid #dfe3dc;border-radius:10px;overflow:hidden;font-size:14px}
+.po th{font-size:12px;color:#5b6157;font-weight:600;text-align:left;padding:9px 12px;background:#fafbf9;border-bottom:1px solid #dfe3dc}
+.po td{padding:10px 12px;border-bottom:1px solid #eef0ec;font-variant-numeric:tabular-nums}
+.po .n{text-align:right}
+.po .st{width:44px;text-align:center;font-weight:800;font-size:16px}
+.po .ok{color:#2f7a4f}.po .x{color:#b42318}
+.po .wait{color:#8a8f86;letter-spacing:1px}
+.po tr.over td{background:#fdf3f2}
+.po tr.entry td{background:#f6f8ff}
+.po input{width:100%;font:inherit;border:1px solid #c9d2f5;border-radius:6px;padding:4px 6px;background:#fff}
+.po .bal{color:#5b6157;font-size:13px}
+.po .gut{width:6px;padding:0}
+.po .gut.ok{background:#2f7a4f}.po .gut.x{background:#b42318}.po .gut.wait{background:repeating-linear-gradient(180deg,#c3c7bf 0 4px,transparent 4px 8px)}
+.sr-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.sr-btn{height:40px;padding:0 16px;border-radius:8px;border:1px solid #c7ccc3;background:#fff;font-weight:600}
+.sr-btn.pri{background:#1f3a2c;border-color:#1f3a2c;color:#fff}
+.sticky-rem{position:sticky;bottom:0;margin-top:16px;background:#1f3a2c;color:#fff;border-radius:10px;padding:12px 16px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.sticky-rem b{font-size:20px}
+.sticky-rem .warn{color:#fca5a5;font-weight:600}
+.v{display:none}.v.on{display:block}
+@media (max-width:640px){.po .hide{display:none}.po td,.po th{padding:9px 8px}}
+
+/* Mock-only footer */
+.mockbar{max-width:1000px;margin:0 auto;padding:16px 20px 28px;font-size:12px;color:#6b7068}
+.mockbar button{border:0;background:none;color:#2563eb;padding:0;font-size:12px}
+</style>
+</head>
+<body>
+<!-- wishbone:bar -->
+<div id="wb-bar" role="toolbar" aria-label="Wishbone review">
+  <a class="wb-brand" href="#" title="Back to FR-118">Wishbone</a>
+  <span class="wb-sep"></span>
+  <a class="wb-title" href="#" title="Warn before a purchase order exceeds the spend approval"><b>FR-118</b>Warn before a PO exceeds the spend approval</a>
+  <span class="wb-sep wb-hide"></span>
+  <button class="wb-b ol" id="wbRound" aria-haspopup="true">Round 1 <span aria-hidden="true">▾</span></button>
+  <div class="wb-seg" id="wbVar" aria-label="Variant"><button aria-pressed="true" data-v="a">A</button><button aria-pressed="false" data-v="b">B</button></div>
+  <span class="wb-sp"></span>
+  <button class="wb-b" id="wbPlace" aria-pressed="false" title="Click to pin, drag to box (C)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 8v6M9 11h6"/></svg><span class="wb-lbl">Comment</span></button>
+  <button class="wb-b" id="wbList" aria-pressed="false"><span class="wb-lbl">Comments</span><span class="wb-n" id="wbCount">0</span></button>
+  <span class="wb-sep wb-own"></span>
+  <button class="wb-b wb-lock wb-own" id="wbLock" title="Who else can comment"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path id="wbShackle" d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span class="wb-lbl" id="wbLockT">Alex: locked</span></button>
+  <button class="wb-b ol wb-own" id="wbNext"><span class="wb-lbl">Next round</span><span aria-hidden="true" class="wb-hide">↻</span></button>
+  <button class="wb-b go wb-own" id="wbApprove">Approve</button>
+</div>
+<!-- /wishbone:bar -->
+
+<div id="wb-mock">
+  <div id="wb-layer"></div>
+  <div class="sr-top"><b>Stockroom</b><span>Parts</span><span>Stock</span><span style="opacity:1">Purchasing</span><span>Reports</span></div>
+  <div class="sr-main" id="m-main">
+    <div class="sr-h"><h1 id="m-title">PO-4482 · Uline</h1><span class="ap" id="m-ap">Against SA-2210 Packaging, Q1 · $4,800.00 approved</span></div>
+
+    <!-- Variant A: remaining at top, status column on the right -->
+    <div class="v on" id="vA">
+      <div class="rem" id="a-rem"><div><div class="big">$554.00</div><div class="of">left of $4,800.00</div></div><div class="meter"><i style="width:88.5%"></i></div><div class="warn">1 line over</div></div>
+      <table class="po" id="a-tbl">
+        <thead><tr><th>Item</th><th class="n">Qty</th><th class="n hide">Unit</th><th class="n">Total</th><th class="st" aria-label="Status"></th></tr></thead>
+        <tbody>
+          <tr id="a-r1"><td>Stretch wrap 18" 80ga</td><td class="n">24</td><td class="n hide">$28.50</td><td class="n">$684.00</td><td class="st ok">✓</td></tr>
+          <tr id="a-r2"><td>Box 12×12×8, 25 ct</td><td class="n">40</td><td class="n hide">$31.20</td><td class="n">$1,248.00</td><td class="st ok">✓</td></tr>
+          <tr id="a-r3"><td>Carton tape 2", 6-pack</td><td class="n">30</td><td class="n hide">$19.80</td><td class="n">$594.00</td><td class="st ok">✓</td></tr>
+          <tr id="a-r4"><td>Pallet 48×40, heat-treated</td><td class="n">20</td><td class="n hide">$86.00</td><td class="n">$1,720.00</td><td class="st ok">✓</td></tr>
+          <tr id="a-r5" class="over"><td>Void fill, 7 cu ft</td><td class="n">12</td><td class="n hide">$58.40</td><td class="n">$700.80</td><td class="st x" title="Over by $146.80">✗</td></tr>
+          <tr id="a-r6" class="entry"><td><input value="Labels 4×6, 500 ct" aria-label="Item"></td><td class="n"><input value="10" style="width:52px;text-align:right" aria-label="Qty"></td><td class="n hide">$24.90</td><td class="n wait">…</td><td class="st wait">…</td></tr>
+        </tbody>
+      </table>
+      <div class="sr-foot"><button class="sr-btn">Save draft</button><button class="sr-btn pri">Send PO…</button></div>
+    </div>
+
+    <!-- Variant B: running balance per line, freight estimate, sticky footer -->
+    <div class="v" id="vB">
+      <table class="po" id="b-tbl" style="margin-top:16px">
+        <thead><tr><th class="gut"></th><th>Item</th><th class="n">Qty</th><th class="n">Total</th><th class="n hide">Left after</th></tr></thead>
+        <tbody>
+          <tr id="b-r1"><td class="gut ok"></td><td>Stretch wrap 18" 80ga</td><td class="n">24</td><td class="n">$684.00</td><td class="n bal hide">$4,116.00</td></tr>
+          <tr id="b-r2"><td class="gut ok"></td><td>Box 12×12×8, 25 ct</td><td class="n">40</td><td class="n">$1,248.00</td><td class="n bal hide">$2,868.00</td></tr>
+          <tr id="b-r3"><td class="gut ok"></td><td>Carton tape 2", 6-pack</td><td class="n">30</td><td class="n">$594.00</td><td class="n bal hide">$2,274.00</td></tr>
+          <tr id="b-r4"><td class="gut ok"></td><td>Pallet 48×40, heat-treated</td><td class="n">20</td><td class="n">$1,720.00</td><td class="n bal hide">$554.00</td></tr>
+          <tr id="b-r7"><td class="gut ok"></td><td><i>Freight, estimated</i></td><td class="n"></td><td class="n">$180.00</td><td class="n bal hide">$374.00</td></tr>
+          <tr id="b-r5" class="over"><td class="gut x"></td><td>Void fill, 7 cu ft</td><td class="n">12</td><td class="n">$700.80</td><td class="n bal hide" style="color:#b42318">−$326.80</td></tr>
+          <tr id="b-r6" class="entry"><td class="gut wait"></td><td><input value="Labels 4×6, 500 ct" aria-label="Item"></td><td class="n"><input value="10" style="width:52px;text-align:right" aria-label="Qty"></td><td class="n wait">…</td><td class="n bal hide wait">…</td></tr>
+        </tbody>
+      </table>
+      <div class="sticky-rem" id="b-rem"><span>Left</span><b>$374.00</b><span style="opacity:.7">of $4,800.00 incl. freight estimate</span><span class="warn">Void fill is $326.80 over</span></div>
+      <div class="sr-foot"><button class="sr-btn">Save draft</button><button class="sr-btn pri">Send PO…</button></div>
+    </div>
+  </div>
+  <div class="mockbar">Sample data. Mock 3 · Mock review · View as <button type="button" id="asOwner">Morgan (owner)</button> · <button type="button" id="asReq">Alex (requester)</button> · <button type="button" id="mReset">Reset</button></div>
+</div>
+
+<div class="wb-pop" id="wbCompose" role="dialog" aria-label="New comment">
+  <textarea id="wbText" placeholder="Comment…"></textarea>
+  <div class="row"><div class="wb-to" id="wbTo"><button data-to="Claude" aria-pressed="true">→ Claude</button><button data-to="Alex" aria-pressed="false">→ Alex</button></div><span class="sp"></span><button class="pb" id="wbCancel">Cancel</button><button class="pb pri" id="wbPost">Post</button></div>
+</div>
+<div class="wb-pop" id="wbLockPop" role="dialog" aria-label="Requester access"></div>
+<div class="wb-pop" id="wbPromptPop" role="dialog" aria-label="Prompt for Claude Code"></div>
+<div class="wb-pop" id="wbRoundPop" role="dialog" aria-label="Rounds">
+  <button class="opt" disabled style="opacity:1"><b>Round 1</b> · now<span>2 variants · 4 comments</span></button>
+  <p style="margin:6px 8px 0">Earlier rounds stay here with their comments.</p>
+</div>
+
+<aside id="wb-panel" aria-label="Comments">
+  <div class="ph"><b>Comments</b><div class="wb-to" id="wbFilter"><button data-f="all" aria-pressed="true">All</button><button data-f="Claude" aria-pressed="false">Claude</button><button data-f="Alex" aria-pressed="false">Alex</button></div></div>
+  <div id="wb-list"></div>
+  <div class="pf" id="wbPf">Claude reads comments addressed to it when you ask for the next round.</div>
+</aside>
+<div class="wb-toast" id="wbToast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=x=>String(x).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+document.body.classList.add("wb-has-bar");
+
+const SEED=()=>[
+  {id:1,v:"a",el:"a-r5",x:.97,y:.5,by:"Morgan",to:"Claude",t:"Good. Put the over amount in a tooltip on the ✗, not a column.",at:"Dec 19, 10:02"},
+  {id:2,v:"a",el:"a-rem",x:.02,y:.05,w:.96,h:.9,by:"Morgan",to:"Claude",t:"Drop the meter; just the number. Turn it red when anything is over.",at:"Dec 19, 10:04"},
+  {id:3,v:"a",el:"a-r6",x:.97,y:.5,by:"Morgan",to:"Alex",t:"Would you ever add a line while the quote is pending? Then … could sit for hours.",at:"Dec 19, 10:06"},
+  {id:4,v:"b",el:"b-r7",x:.3,y:.5,by:"Morgan",to:"Claude",t:"Keep the freight estimate line. Carry it into A.",at:"Dec 19, 10:09"}
+];
+let S={v:"a",as:"owner",open:false,place:false,filter:"all",hot:0,next:5,cs:SEED(),stage:"review"};
+
+const toast=m=>{const t=$("#wbToast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2400)};
+const pops=["#wbCompose","#wbLockPop","#wbPromptPop","#wbRoundPop"];
+function closePops(except){pops.forEach(p=>{if(p!==except)$(p).classList.remove("show")})}
+function popUnder(sel,btn){closePops(sel);const p=$(sel),r=btn.getBoundingClientRect();p.classList.add("show");const w=p.offsetWidth;p.style.top=(r.bottom+6)+"px";p.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+"px"}
+
+/* Pins */
+function rel(el){const m=$("#wb-mock").getBoundingClientRect(),r=el.getBoundingClientRect();return{l:r.left-m.left,t:r.top-m.top,w:r.width,h:r.height}}
+function drawPins(){
+  const L=$("#wb-layer");let n=0;
+  L.innerHTML=S.cs.map(c=>{
+    n++;const el=document.getElementById(c.el);if(c.v!==S.v||!el||!el.offsetParent)return"";
+    const r=rel(el),al=c.by==="Alex"||c.to==="Alex"?" al":"",hot=S.hot===c.id?" hot":"";
+    if(c.w)return`<div class="wb-box${al}${hot}" style="left:${r.l+c.x*r.w}px;top:${r.t+c.y*r.h}px;width:${c.w*r.w}px;height:${c.h*r.h}px"><div class="wb-pin${al}${hot}" data-c="${c.id}">${n}</div></div>`;
+    return`<div class="wb-pin${al}${hot}" data-c="${c.id}" style="left:${r.l+c.x*r.w}px;top:${r.t+c.y*r.h}px">${n}</div>`;
+  }).join("");
+  $$("#wb-layer .wb-pin").forEach(p=>p.onclick=e=>{e.stopPropagation();focusC(+p.dataset.c,true)});
+}
+function drawList(){
+  const vis=S.cs.map((c,i)=>({c,n:i+1})).filter(({c})=>S.filter==="all"||c.to===S.filter||c.by===S.filter);
+  $("#wb-list").innerHTML=vis.length?vis.map(({c,n})=>{
+    const al=c.by==="Alex"||c.to==="Alex";
+    return`<div class="wb-c${al?" al":""}${S.hot===c.id?" hot":""}" data-c="${c.id}"><span class="k">${n}</span><p><b>${esc(c.by)}</b><span class="to${c.to==="Claude"?" cl":""}">→ ${esc(c.to)}</span>${esc(c.t)} <time>${c.v.toUpperCase()} · ${esc(c.at)}</time></p></div>`}).join(""):'<p style="color:#a1a1aa;padding:12px 0">None yet.</p>';
+  $$("#wb-list .wb-c").forEach(d=>d.onclick=()=>focusC(+d.dataset.c,false));
+  $("#wbCount").textContent=S.cs.length;
+}
+function focusC(id,fromPin){
+  const c=S.cs.find(x=>x.id===id);S.hot=id;
+  if(c.v!==S.v)setVariant(c.v);
+  if(fromPin&&!$("#wb-panel").classList.contains("show"))togglePanel(true);
+  drawPins();drawList();
+  const el=fromPin?$(`#wb-list .wb-c[data-c="${id}"]`):document.getElementById(c.el);
+  el&&el.scrollIntoView({block:"center",behavior:"smooth"});
+}
+function setVariant(v){S.v=v;$("#vA").classList.toggle("on",v==="a");$("#vB").classList.toggle("on",v==="b");$$("#wbVar button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));drawPins()}
+$$("#wbVar button").forEach(b=>b.onclick=()=>setVariant(b.dataset.v));
+function togglePanel(on){const p=$("#wb-panel");on=on??!p.classList.contains("show");p.classList.toggle("show",on);document.body.classList.toggle("wb-panel-open",on);$("#wbList").setAttribute("aria-pressed",on)}
+$("#wbList").onclick=()=>togglePanel();
+$$("#wbFilter button").forEach(b=>b.onclick=()=>{S.filter=b.dataset.f;$$("#wbFilter button").forEach(x=>x.setAttribute("aria-pressed",x===b));drawList()});
+
+/* Placing: click = pin, drag = box */
+function canComment(){return S.stage==="review"&&(S.as==="owner"||S.open)}
+function setPlace(on){if(on&&!canComment())return;S.place=on;document.body.classList.toggle("wb-placing",on);$("#wbPlace").setAttribute("aria-pressed",on)}
+$("#wbPlace").onclick=()=>setPlace(!S.place);
+addEventListener("keydown",e=>{if(e.target.matches("input,textarea"))return;if(e.key==="c"||e.key==="C")setPlace(!S.place);if(e.key==="Escape"){setPlace(false);closePops()}});
+let drag=null,pending=null;
+const mock=$("#wb-mock");
+mock.addEventListener("pointerdown",e=>{if(!S.place||e.button)return;e.preventDefault();const target=e.target.closest("[id]:not(#wb-mock):not(#wb-layer)")||$(".sr-main");drag={x:e.clientX,y:e.clientY,el:target,box:null}});
+addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.box&&Math.hypot(dx,dy)<8)return;
+  if(!drag.box){drag.box=document.createElement("div");drag.box.className="wb-box";$("#wb-layer").appendChild(drag.box)}
+  const m=mock.getBoundingClientRect();Object.assign(drag.box.style,{left:Math.min(e.clientX,drag.x)-m.left+"px",top:Math.min(e.clientY,drag.y)-m.top+"px",width:Math.abs(dx)+"px",height:Math.abs(dy)+"px"})});
+addEventListener("pointerup",e=>{if(!drag)return;const d=drag;drag=null;const r=d.el.getBoundingClientRect();
+  const x1=Math.min(e.clientX,d.x),y1=Math.min(e.clientY,d.y);
+  pending={v:S.v,el:d.el.id||"m-main",x:((d.box?x1:e.clientX)-r.left)/r.width,y:((d.box?y1:e.clientY)-r.top)/r.height};
+  if(d.box){pending.w=Math.abs(e.clientX-d.x)/r.width;pending.h=Math.abs(e.clientY-d.y)/r.height}
+  setPlace(false);
+  const p=$("#wbCompose");closePops("#wbCompose");p.classList.add("show");
+  p.style.left=Math.max(8,Math.min(innerWidth-p.offsetWidth-8,e.clientX))+"px";p.style.top=Math.max(56,Math.min(innerHeight-p.offsetHeight-8,e.clientY+12))+"px";
+  $("#wbTo").style.display=S.as==="owner"?"":"none";
+  $("#wbText").value="";$("#wbText").focus();
+});
+$$("#wbTo button").forEach(b=>b.onclick=()=>$$("#wbTo button").forEach(x=>x.setAttribute("aria-pressed",x===b)));
+$("#wbCancel").onclick=()=>{pending=null;closePops();drawPins()};
+$("#wbPost").onclick=()=>{const t=$("#wbText").value.trim();if(!t||!pending)return;
+  const to=S.as==="owner"?$('#wbTo button[aria-pressed=true]').dataset.to:"Morgan";
+  const c=Object.assign(pending,{id:S.next++,by:S.as==="owner"?"Morgan":"Alex",to,t,at:"just now"});S.cs.push(c);pending=null;closePops();S.hot=c.id;drawPins();drawList();toast("Comment "+S.cs.length+" posted")};
+
+/* Owner controls */
+function lockUI(){
+  $("#wbLockT").textContent="Alex: "+(S.open?"can comment":"locked");$("#wbLock").classList.toggle("open",S.open);
+  $("#wbShackle").setAttribute("d",S.open?"M8 11V7a4 4 0 0 1 7.5-2":"M8 11V7a4 4 0 0 1 8 0v4");
+  $("#wbLockPop").innerHTML=S.open
+    ?`<h4>Alex can comment on round 1</h4><p>Alex was emailed a link. Their comments come to you, and Claude reads them too.</p><button class="opt" id="lk">Lock<span>Alex can still view, but not comment.</span></button>`
+    :`<h4>Only you can comment</h4><p>Alex can view this round but not comment.</p><button class="opt" id="lk">Send to Alex for comment<span>Emails Alex a link and opens comments until you lock it.</span></button>`;
+  $("#lk").onclick=()=>{S.open=!S.open;closePops();lockUI();applyRole();toast(S.open?"Sent to Alex for comment":"Locked")};
+}
+$("#wbLock").onclick=()=>$("#wbLockPop").classList.contains("show")?closePops():popUnder("#wbLockPop",$("#wbLock"));
+$("#wbRound").onclick=()=>$("#wbRoundPop").classList.contains("show")?closePops():popUnder("#wbRoundPop",$("#wbRound"));
+function showPrompt(sel,btn,title,text,note){
+  $(sel).innerHTML=`<h4>${title}</h4><p>${note}</p><pre id="pp">${esc(text)}</pre><div class="row"><span class="sp"></span><button class="pb pri" id="ppc">Copy</button></div>`;
+  $("#ppc").onclick=function(){navigator.clipboard.writeText(text).then(()=>this.textContent="Copied",()=>toast("Copy was blocked: select the text instead"))};
+  popUnder(sel,btn);
+}
+$("#wbNext").onclick=()=>{const n=S.cs.filter(c=>c.to==="Claude"||c.by==="Alex").length;
+  showPrompt("#wbPromptPop",$("#wbNext"),"Ask Claude for round 2","I just reviewed round 1 of the FR-118 mocks in Wishbone. Read the latest comments and post round 2.",`Paste into Claude Code, in the Stockroom repo. Claude reads the ${n} comments addressed to it or from Alex.`)};
+$("#wbApprove").onclick=()=>{S.stage="approved";setPlace(false);applyRole();
+  showPrompt("#wbPromptPop",$("#wbApprove"),"FR-118 is now In progress","I just approved variant "+S.v.toUpperCase()+" of round 1 of the FR-118 mocks in Wishbone. Read the comments and build it.","Variant "+S.v.toUpperCase()+" is marked as the approved mock. Paste into Claude Code, in the Stockroom repo.")};
+addEventListener("pointerdown",e=>{if(!e.target.closest(".wb-pop,#wb-bar"))closePops(pending?"#wbCompose":null)},true);
+
+/* Roles (mock-only) */
+function applyRole(){
+  const own=S.as==="owner";$$(".wb-own").forEach(x=>x.style.display=own?"":"none");
+  const can=canComment();$("#wbPlace").disabled=!can;
+  $("#wbPlace").title=can?"Click to pin, drag to box (C)":S.stage!=="review"?"This round is approved":"Morgan hasn't opened this round for comment";
+  $("#wbPf").textContent=own?"Claude reads comments addressed to it, and Alex's, when you ask for the next round.":S.open?"Your comments go to Morgan. Claude reads them for the next round.":"View only: Morgan hasn't opened this round for comment.";
+  if(S.stage!=="review"){$("#wbApprove").textContent="Approved ✓";$("#wbApprove").disabled=true;$("#wbNext").disabled=true}
+}
+$("#asOwner").onclick=()=>{S.as="owner";applyRole();toast("Viewing as Morgan (owner)")};
+$("#asReq").onclick=()=>{S.as="req";closePops();setPlace(false);applyRole();toast("Viewing as Alex (requester)")};
+$("#mReset").onclick=()=>location.reload();
+
+const ro=new ResizeObserver(drawPins);ro.observe(mock);
+lockUI();applyRole();drawList();drawPins();
+}
+</script>
+</body>
+</html>

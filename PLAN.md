@@ -1,4 +1,4 @@
-# Wishbone plan (rev 2, 2026-12-18)
+# Wishbone plan (rev 3, 2026-12-19)
 
 Integrations are out of the core flow and come later via `integration_outbox`; the first will be an inbox item in the company's ops app when something needs the product owner's decision.
 
@@ -27,21 +27,31 @@ Wishbone signs people in through the company's existing identity provider (the o
 ## Flow
 1. **Submitted:** title, one freeform request, how much the requester cares (1–10), attachments.
 2. **Researched → Evaluated:** an AI pass every ~5 min (pg-boss `ai.sweep`) researches the request, then writes a Recommendation. Verdicts: Approve, Decline, Already exists, Needs info. It cites past owner decisions as precedent. AI never answers the requester and never approves.
-3. **Owner at Evaluated:** Proceed, Return or Reject. Each is logged in `owner_decisions`, the answer log that later evaluations use as precedent.
-   - **Proceed** → Approved. Claude drafts an implementation prompt and decision cards.
-   - **Return** → sends it back for more info or another research pass.
+3. **Owner at Evaluated:** writes notes, then Approve, Return for comment or Reject. Each is logged in `owner_decisions`, the answer log that later evaluations use as precedent.
+   - **Approve** → Approved. The notes go to Claude. Wishbone shows a one-line prompt to paste into a Claude Code session on the product's repo ("I just approved FR-118 in Wishbone. Read it, including my notes, then build mocks and post them to Wishbone as round 1.").
+   - **Return for comment** → to the requester (notes go to them; back to Submitted) or to Claude for more research.
    - **Reject** → Declined. The requester is told why automatically and may ask once for reconsideration.
-4. **Approved → In progress:** batched into a Release.
-5. **Shipped:** set only when its release goes live, by the version check (`release.version-check`) or a person marking it live.
+4. **Mocks:** Claude Code builds mocks in the repo and posts them to Wishbone as a round (one or more variants). Wishbone hosts them and the owner reviews (see Mock hosting). The owner then copies either a "next round" prompt or, on Approve, a "build it" prompt naming the approved variant. Building happens in Claude Code, never in Wishbone.
+5. **In progress:** batched into a Release.
+6. **Shipped:** set only when its release goes live, by the version check (`release.version-check`) or a person marking it live.
+
+## Mock hosting
+- **Serving:** each variant is static files at `/m/FR-118/r1/a/`, on a separate origin from the app so mock scripts can't reach Wishbone's session.
+- **Review bar:** Wishbone injects a full-width bar into every HTML page it serves. Mocks put `<!-- wishbone:bar -->` first in `<body>`; if it's missing, the server inserts the bar right after `<body>`. Its styles and ids are prefixed `wb-` and it reserves 48px at the top.
+- **Bar tools:** round picker, variant tabs, Comment (click to pin, drag to box), comment list, requester access, Next round, Approve.
+- **Comments:** each is pinned to an element id plus an offset, so it survives layout changes. Owner comments are addressed to Claude or to the requester; requester comments go to the owner. Shown as one compact line each: name, addressee, text, time. No avatars.
+- **Requester access:** locked by default. The owner sends a round to the requester for comment (they're emailed a link) and locks it again when done. Locked requesters can view but not comment.
+- **Claude's side:** Claude Code reads the request, notes and comments and posts rounds through a Wishbone API (or MCP server) with a per-person token.
 
 ## Screens
 - **App shell:** gear icon (settings) and avatar menu at top right; themes; light, dark and system mode.
 - **Inbox:** tabular; product name in plain text.
-- **Request page:** "Product │ Title"; meta line "FR-118 · Filed by … · date/time"; one continuous bar (check marks, current step bold, red when Declined); no followers; the freeform request with care pips and attachments; threaded comments anchored to text in a right rail; Recommendation card (verdict first, summary, Fit/Value/Risk out of 5 in a fold-out, no Effort); primary action highlighted; collapsed log.
+- **Request page:** "Product │ Title"; meta line "FR-118 · Filed by … · date/time"; one continuous bar of 7 steps (Submitted, Researched, Evaluated, Approved, Mocks, In progress, Shipped; check marks, current step bold, red when Declined); no followers; the freeform request with care pips and attachments; compact threaded comments anchored to text in a right rail; Recommendation card ("Recommendation: ✓ Approve" as plain text, summary, Fit/Value/Risk out of 5 in a fold-out, no Effort), the owner's notes box and actions; Mocks card listing rounds; collapsed log.
+- **Mock review:** the hosted mock under the injected review bar (mock 3).
 
 ## Open
-- Does the implementation prompt need an approve/edit step? (Modeled as draft/approved; easy to drop.)
+- How Claude Code authenticates to Wishbone to post rounds and read comments: API token or MCP server.
+- Mocks origin: a subdomain such as `mocks.wishbone…` needs DNS and TLS.
 - Merging duplicates (`requests.merged_into_id` is a placeholder).
-- Exactly what Return does: back to the requester for info, back to AI, or either.
 - Screens not yet reviewed: queue, products, release, filing.
 - The exact look of the company's other internal apps: colors here are placeholders. I need screenshots or their theme tokens.
