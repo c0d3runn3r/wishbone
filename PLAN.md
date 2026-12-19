@@ -41,7 +41,7 @@ Wishbone signs people in through the company's existing identity provider (the o
 - **Bar tools:** round picker, variant tabs, Comment (click to pin, drag to box), comment list, requester access, Next round, Approve.
 - **Mock comments:** each is pinned to an element id plus an offset, so it survives layout changes. Owner comments are addressed to Claude or to the requester; requester comments go to the owner. Shown as one compact line each: name, addressee, text, time. No avatars.
 - **Requester access:** locked by default. The owner sends a round to the requester for comment (they're emailed a link) and locks it again when done. Locked requesters can view but not comment.
-- **Claude's side:** a Wishbone MCP server. Claude Code uses it to read the request and Discussion, read mock comments, and post rounds.
+- **Claude's side:** a Wishbone MCP server. Claude Code uses it to read the request and Discussion, read mock comments, and post rounds. Claude Code signs in with OAuth through Wishbone's own sign-in (the company identity provider); no stored tokens.
 
 ## Screens
 - **App shell:** gear icon (settings) and avatar menu at top right; themes; light, dark and system mode.
@@ -50,7 +50,6 @@ Wishbone signs people in through the company's existing identity provider (the o
 - **Mock review:** the hosted mock under the injected review bar (mock 3).
 
 ## Open
-- How the MCP server authenticates Claude Code (per-person token or OAuth).
 - Merging duplicates (`requests.merged_into_id` is a placeholder).
 - Screens not yet reviewed: queue, products, release, filing.
 - The exact look of the company's other internal apps: colors here are placeholders. I need screenshots or their theme tokens.
