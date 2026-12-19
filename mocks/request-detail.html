@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FR-118 · Stockroom │ Warn before a purchase order exceeds the spend approval</title>
+<meta name="claude:search" content="A clickable mock of a feature request detail page in a request-tracking web app. Shows the request title beside its product name, a progress bar across six stages, an AI recommendation with fit, value and risk scores, the request text with highlighted comment anchors, a comment rail and a collapsible log. Proceed, Return and Reject buttons change the status, and the page has light and dark modes.">
+<script>
+(function(){var e=document.documentElement,m="system",t="default";
+try{m=localStorage.getItem("wb-mode")||m;t=localStorage.getItem("wb-theme")||t}catch(_){}
+e.dataset.theme=t;e.dataset.mode=m;
+e.classList.toggle("dark",m==="dark"||(m==="system"&&matchMedia("(prefers-color-scheme: dark)").matches));})();
+</script>
+<style>
+:root,[data-theme=default]{--bg:#f7f7f8;--surface:#fff;--sunk:#f1f1f3;--border:#e4e4e7;--text:#18181b;--muted:#71717a;--accent:#2563eb;--accent-fg:#fff;--accent-soft:#2563eb1a;--ok:#16a34a;--ok-soft:#16a34a1a;--danger:#dc2626;--danger-soft:#dc26261a;--warn:#b45309;--mark:#fde68a99}
+.dark{--bg:#0f0f11;--surface:#18181b;--sunk:#141416;--border:#2a2a2e;--text:#f4f4f5;--muted:#a1a1aa;--accent:#60a5fa;--accent-fg:#0b1220;--accent-soft:#60a5fa26;--ok:#4ade80;--ok-soft:#4ade8022;--danger:#f87171;--danger-soft:#f8717122;--warn:#fbbf24;--mark:#a16207aa}
+[data-theme=forest]{--accent:#15803d;--accent-soft:#15803d1a}
+.dark[data-theme=forest]{--accent:#4ade80;--accent-fg:#052e16;--accent-soft:#4ade8022}
+[data-theme=plum]{--accent:#7e22ce;--accent-soft:#7e22ce1a}
+.dark[data-theme=plum]{--accent:#c084fc;--accent-fg:#2e1065;--accent-soft:#c084fc22}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--accent);text-decoration:none}
+.muted{color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* Header */
+header.app{position:sticky;top:0;z-index:20;height:56px;background:var(--surface);border-bottom:1px solid var(--border);padding-top:env(safe-area-inset-top)}
+.bar{max-width:1120px;margin:0 auto;height:56px;display:flex;align-items:center;gap:24px;padding:0 20px}
+.brand{font-weight:650;letter-spacing:-.01em;color:var(--text)}
+nav.main{display:flex;gap:18px;font-size:14px}
+nav.main a{color:var(--muted)} nav.main a.on{color:var(--text)}
+.right{margin-left:auto;display:flex;align-items:center;gap:6px}
+.iconbtn{width:40px;height:40px;display:grid;place-items:center;border:0;background:none;border-radius:999px;color:var(--muted)}
+.iconbtn:hover{background:var(--sunk);color:var(--text)}
+.avatar{width:36px;height:36px;border-radius:999px;border:0;background:var(--accent);color:var(--accent-fg);font-weight:600;font-size:14px;display:grid;place-items:center}
+.menu{position:absolute;right:16px;top:52px;width:240px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 12px 32px #0003;overflow:hidden;display:none}
+.menu.open{display:block}
+.menu .who{padding:12px 14px;border-bottom:1px solid var(--border)}
+.menu .who b{display:block;font-size:14px}.menu .who span{font-size:12px}
+.menu a,.menu .mi{display:block;width:100%;text-align:left;padding:10px 14px;font-size:14px;color:var(--text);background:none;border:0}
+.menu a:hover,.menu .mi:hover{background:var(--sunk)}
+.menu .sect{border-top:1px solid var(--border);padding:10px 12px}
+.menu .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 2px 6px}
+.seg{display:flex;background:var(--sunk);border-radius:8px;padding:2px}
+.seg button{flex:1;border:0;background:none;padding:6px 0;font-size:13px;border-radius:6px;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--text);box-shadow:0 1px 2px #0002}
+.swatches{display:flex;gap:8px}
+.swatch{flex:1;border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:6px;font-size:12px;display:flex;align-items:center;gap:6px}
+.swatch i{width:12px;height:12px;border-radius:99px;display:inline-block}
+.swatch[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.navonly{display:none}
+
+/* Page */
+main{max-width:1120px;margin:0 auto;padding:20px 20px 120px}
+.back{display:none;font-size:14px;margin-bottom:8px}
+h1{margin:0;font-size:24px;line-height:1.25;font-weight:650;letter-spacing:-.015em}
+h1 .prod{font-weight:500;color:var(--muted)}
+h1 .div{color:var(--border);font-weight:300;margin:0 .35em}
+.meta{margin-top:6px;font-size:13px;color:var(--muted)}
+.meta b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+
+/* Progress */
+.progress{margin:22px 0 26px}
+.track{position:relative;height:6px;border-radius:99px;background:var(--sunk);overflow:hidden}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:99px;transition:width .5s ease,background .3s}
+.progress.shipped .fill{background:var(--ok)}
+.progress.declined .fill{background:var(--danger)}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);margin-top:8px;font-size:12px;color:var(--muted)}
+.step{display:flex;align-items:flex-start;gap:4px;line-height:1.25}
+.step .ck{flex:none;width:14px;height:14px;margin-top:1px;color:var(--accent)}
+.progress.shipped .step .ck{color:var(--ok)}
+.step.done{color:var(--text)}
+.step.cur{color:var(--text);font-weight:700}
+.progress.declined .step.cur{color:var(--danger)}
+.decl-note{display:none;margin-top:10px;font-size:13px;color:var(--danger)}
+.progress.declined .decl-note{display:block}
+
+/* Layout */
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px}
+.card+.card{margin-top:16px}
+.pad{padding:18px 20px}
+.kicker{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
+
+/* Recommendation */
+.rec-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.verdict{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:15px;padding:4px 10px;border-radius:99px;background:var(--ok-soft);color:var(--ok)}
+.rec-by{font-size:12px;color:var(--muted);margin-left:auto}
+.rec p{margin:10px 0 0}
+details.spin{border-top:1px solid var(--border);margin-top:14px}
+details.spin>summary{list-style:none;display:flex;align-items:center;gap:14px;padding:12px 0 2px;cursor:pointer;font-size:13px}
+details.spin>summary::-webkit-details-marker{display:none}
+.score{display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+.score b{font-weight:600}
+.dots{display:inline-flex;gap:2px}.dots i{width:6px;height:6px;border-radius:99px;background:var(--border)}
+.dots i.on{background:var(--text)}
+.chev{margin-left:auto;transition:transform .2s;color:var(--muted)}
+details[open]>summary .chev{transform:rotate(180deg)}
+.why{display:grid;gap:12px;padding:10px 0 4px;font-size:14px}
+.why h4{margin:0;font-size:13px}
+.why p{margin:2px 0 0;color:var(--muted)}
+.precedent{margin-top:4px;padding:10px 12px;border-radius:10px;background:var(--sunk);font-size:13px}
+.precedent .q{font-style:italic}
+
+/* Actions */
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--border);background:var(--surface);font-weight:600;font-size:14px}
+.btn:hover{background:var(--sunk)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.danger{color:var(--danger)}
+.act-hint{font-size:12px;color:var(--muted);margin-top:8px}
+.decided{display:none;font-size:14px}
+.decided.show{display:block}
+
+/* Request */
+.req-body p{margin:0 0 12px}
+.req-body p:last-child{margin:0}
+mark.anchor{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px;cursor:pointer;box-shadow:inset 0 -2px 0 #ca8a04}
+mark.anchor sup{font-size:10px;font-weight:700;color:var(--warn);margin-left:1px}
+mark.anchor.hot{outline:2px solid var(--accent);outline-offset:1px}
+.care{display:flex;align-items:center;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border);font-size:13px}
+.pips{display:flex;gap:3px}.pips i{width:14px;height:6px;border-radius:2px;background:var(--border)}
+.pips i.on{background:var(--warn)}
+.files{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
+.file{border:1px solid var(--border);border-radius:10px;overflow:hidden;font-size:12px;color:var(--text);background:var(--sunk)}
+.file .thumb{height:84px;display:grid;place-items:center;background:var(--surface);border-bottom:1px solid var(--border)}
+.file .nm{padding:7px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file .nm span{display:block;color:var(--muted)}
+.ver{font-size:12px;color:var(--muted)}
+
+/* Comments rail */
+.rail h3{margin:0 0 10px;font-size:14px;display:flex;align-items:center}
+.rail h3 .muted{font-weight:400;margin-left:6px}
+.rail h3 button{margin-left:auto;font-size:13px;border:0;background:none;color:var(--accent);font-weight:600;padding:6px 0}
+.thread{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:12px;scroll-margin:80px}
+.thread.hot{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.thread .quote{font-size:12px;color:var(--muted);border-left:3px solid #ca8a04;padding-left:8px;margin-bottom:10px;cursor:pointer}
+.c{display:flex;gap:10px}.c+.c{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border)}
+.c .av{flex:none;width:26px;height:26px;border-radius:99px;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff}
+.c .hd{font-size:13px}.c .hd b{font-weight:600}.c .hd span{color:var(--muted);font-size:12px;margin-left:4px}
+.c p{margin:2px 0 0;font-size:14px}
+.reply{margin-top:10px;width:100%;border:1px solid var(--border);background:var(--sunk);border-radius:8px;padding:8px 10px;font-size:14px;color:var(--muted);text-align:left}
+.resolved{font-size:12px;color:var(--muted);text-align:center;margin-top:4px}
+
+/* Log */
+details.log{margin-top:16px}
+details.log>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:14px 20px;font-size:14px;font-weight:600}
+details.log>summary::-webkit-details-marker{display:none}
+details.log>summary span{font-weight:400;color:var(--muted)}
+.log ol{list-style:none;margin:0;padding:0 20px 16px}
+.log li{display:grid;grid-template-columns:112px 1fr;gap:12px;font-size:13px;padding:6px 0;border-top:1px solid var(--border)}
+.log li time{color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* Mobile sticky actions */
+.dock{display:none}
+
+/* Dialogs */
+dialog{border:1px solid var(--border);border-radius:16px;background:var(--surface);color:var(--text);padding:0;width:min(440px,calc(100vw - 24px))}
+dialog::backdrop{background:#0007}
+dialog form{padding:20px}
+dialog h2{margin:0 0 4px;font-size:18px}
+dialog p{margin:0 0 12px;font-size:14px;color:var(--muted)}
+dialog textarea{width:100%;min-height:96px;border:1px solid var(--border);border-radius:10px;background:var(--sunk);color:var(--text);padding:10px;font:inherit;font-size:16px}
+dialog .opts{display:grid;gap:8px;margin-bottom:12px}
+dialog .opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--border);border-radius:10px;font-size:14px}
+dialog .opt span{display:block;font-size:12px;color:var(--muted)}
+dialog .row{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);opacity:0;background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;transition:.25s;pointer-events:none;z-index:50;max-width:calc(100vw - 32px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.mockbar{max-width:1120px;margin:0 auto;padding:0 20px 24px;font-size:12px;color:var(--muted)}
+.mockbar button{border:0;background:none;color:var(--accent);padding:0;font-size:12px}
+
+@media (max-width:820px){
+  .cols{grid-template-columns:1fr}
+  .rail{margin-top:8px}
+}
+@media (max-width:640px){
+  .bar{padding:0 12px;gap:12px}
+  nav.main{display:none}
+  .navonly{display:block}
+  .back{display:inline-block}
+  main{padding:14px 14px 140px}
+  h1{font-size:20px}
+  h1 .prod{display:block;font-size:13px;font-weight:600;letter-spacing:.02em;margin-bottom:2px}
+  h1 .div{display:none}
+  .steps{font-size:10.5px}
+  .step{flex-direction:column;align-items:center;text-align:center;gap:2px}
+  .pad{padding:16px}
+  .rec-by{margin-left:0;width:100%}
+  details.spin>summary{gap:10px;font-size:12px}
+  .dots{display:none}
+  .card .actions{display:none}
+  .act-hint{display:none}
+  .dock{display:block;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--border);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+  .dock .actions{flex-wrap:nowrap}
+  .dock .btn{height:46px;flex:1;padding:0 8px}
+  .dock .btn.primary{flex:1.6}
+  .dock .hint{font-size:11px;color:var(--muted);text-align:center;margin-top:6px}
+  .dock.gone{display:none}
+  .log li{grid-template-columns:1fr;gap:0}
+  .files{grid-template-columns:1fr 1fr}
+  .menu{right:8px;left:8px;width:auto}
+}
+</style>
+</head>
+<body>
+
+<header class="app">
+  <div class="bar">
+    <a class="brand" href="#">Wishbone</a>
+    <nav class="main" aria-label="Main">
+      <a href="#" class="on">Inbox</a><a href="#">Requests</a><a href="#">Releases</a>
+    </nav>
+    <div class="right">
+      <a class="iconbtn" href="#" aria-label="Settings" title="Settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+      </a>
+      <button class="avatar" id="avbtn" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu">MA</button>
+    </div>
+  </div>
+  <div class="menu" id="menu" role="menu">
+    <div class="who"><b>Morgan</b><span class="muted">Owner · Stockroom</span></div>
+    <a href="#" class="navonly">Inbox</a><a href="#" class="navonly">Requests</a><a href="#" class="navonly">Releases</a>
+    <a href="#">My requests</a>
+    <a href="#">Settings</a>
+    <div class="sect">
+      <div class="lbl">Mode</div>
+      <div class="seg" id="modeSeg"><button data-mode="light">Light</button><button data-mode="dark">Dark</button><button data-mode="system">System</button></div>
+    </div>
+    <div class="sect">
+      <div class="lbl">Theme</div>
+      <div class="swatches" id="themeSeg">
+        <button class="swatch" data-theme-pick="default"><i style="background:#2563eb"></i>Default</button>
+        <button class="swatch" data-theme-pick="forest"><i style="background:#15803d"></i>Forest</button>
+        <button class="swatch" data-theme-pick="plum"><i style="background:#7e22ce"></i>Plum</button>
+      </div>
+    </div>
+    <button class="mi muted" style="border-top:1px solid var(--border)">Sign out</button>
+  </div>
+</header>
+
+<main>
+  <a class="back" href="#">‹ Inbox</a>
+  <h1><span class="prod">Stockroom</span><span class="div" aria-hidden="true">│</span>Warn before a purchase order exceeds the spend approval</h1>
+  <div class="meta"><b>FR-118</b> · Filed by Alex Rivera · Dec 15, 2026, 9:42 AM</div>
+
+  <section class="progress" id="progress" aria-label="Progress">
+    <div class="track"><div class="fill" id="fill"></div></div>
+    <div class="steps" id="steps"></div>
+    <div class="decl-note" id="declNote"></div>
+  </section>
+
+  <div class="cols">
+    <div>
+      <!-- Recommendation -->
+      <section class="card pad rec" id="rec" aria-labelledby="recK">
+        <div class="rec-head">
+          <span class="kicker" id="recK">Recommendation</span>
+          <span class="verdict"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Approve</span>
+          <span class="rec-by">Claude · evaluated Dec 15, 9:51 AM · on v2</span>
+        </div>
+        <p>Stockroom already has both numbers: the approved amount and the PO's running total. Show the remaining amount on the PO as it is built, warn when a line would go over, and require a reason to send it anyway. Hard-blocking sends would be a bigger change to the approval path; do that later if the warning isn't enough.</p>
+
+        <details class="spin">
+          <summary>
+            <span class="score">Fit <b>5</b><span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></span>
+            <span class="score">Value <b>4</b><span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></span>
+            <span class="score">Risk <b>2</b><span class="dots"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></span>
+            <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="why">
+            <div><h4>Fit 5/5</h4><p>Spend approvals and purchase orders are core Stockroom objects, and POs already link to an approval.</p></div>
+            <div><h4>Value 4/5</h4><p>Alex reports 3 POs sent back by finance this quarter. Catching it while building the PO saves a full round trip.</p></div>
+            <div><h4>Risk 2/5</h4><p>Low if it only warns. Freight and tax are added after the PO is sent, so the warning can only cover the line totals the buyer sees.</p></div>
+            <div class="precedent"><div class="kicker" style="margin-bottom:4px">Precedent</div>
+              <a href="#">FR-097</a> Show remaining budget on a spend approval: <b>Proceeded</b>, Nov 4.
+              <div class="q">"Show money limits where the buyer is working, not after."</div></div>
+          </div>
+        </details>
+
+        <div style="margin-top:16px" id="deskActions">
+          <div class="actions">
+            <button class="btn primary" data-act="proceed">Proceed</button>
+            <button class="btn" data-act="return">Return</button>
+            <button class="btn danger" data-act="reject">Reject</button>
+          </div>
+          <div class="act-hint">Proceed has Claude draft an implementation prompt and decision cards for you.</div>
+        </div>
+        <div class="decided" id="decided"></div>
+      </section>
+
+      <!-- The request -->
+      <section class="card pad" aria-labelledby="reqK">
+        <div style="display:flex;align-items:center;margin-bottom:10px"><span class="kicker" id="reqK">Request</span><span class="ver" style="margin-left:auto">v2 · edited Dec 16</span></div>
+        <div class="req-body">
+          <p>When I build a purchase order against a spend approval, nothing tells me the PO has gone over the approved amount. I only find out when finance kicks it back, sometimes days later, and the vendor quote has expired by then.</p>
+          <p>While I'm adding lines, show how much of the approval is left. If a line pushes the total past the approved amount, <mark class="anchor" data-t="t1">warn me right there, and don't let the PO be sent until someone with approval rights okays the difference<sup>2</sup></mark>.</p>
+          <p>It should count <mark class="anchor" data-t="t2">freight and tax too, since that's usually what pushes us over<sup>1</sup></mark>. If one approval covers several POs, the remaining amount should account for all of them.</p>
+        </div>
+        <div class="files">
+          <a class="file" href="#"><div class="thumb">
+            <svg width="120" height="64" viewBox="0 0 120 64"><rect x="1" y="1" width="118" height="62" rx="4" fill="none" stroke="currentColor" opacity=".25"/><rect x="8" y="8" width="50" height="6" rx="2" fill="currentColor" opacity=".35"/><rect x="8" y="20" width="104" height="4" rx="2" fill="currentColor" opacity=".15"/><rect x="8" y="28" width="104" height="4" rx="2" fill="currentColor" opacity=".15"/><rect x="8" y="36" width="104" height="4" rx="2" fill="currentColor" opacity=".15"/><rect x="70" y="48" width="42" height="8" rx="2" fill="#dc2626" opacity=".8"/></svg>
+          </div><div class="nm">po-4471-returned.png<span>PNG · 214 KB</span></div></a>
+          <a class="file" href="#"><div class="thumb">
+            <svg width="48" height="60" viewBox="0 0 48 60"><path d="M4 2h28l12 12v44H4z" fill="none" stroke="currentColor" opacity=".35" stroke-width="2"/><path d="M32 2v12h12" fill="none" stroke="currentColor" opacity=".35" stroke-width="2"/><text x="24" y="44" text-anchor="middle" font-size="10" font-weight="700" fill="#dc2626">PDF</text></svg>
+          </div><div class="nm">finance-return-note.pdf<span>PDF · 88 KB</span></div></a>
+        </div>
+        <div class="care">
+          <span>How much Alex cares</span>
+          <span class="pips" aria-label="8 of 10"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span>
+          <b>8/10</b>
+        </div>
+      </section>
+
+      <!-- Log -->
+      <details class="card log">
+        <summary>Log <span>· 7 entries</span><svg class="chev" style="margin-left:auto" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ol id="log">
+          <li><time>Dec 15, 9:42 AM</time><span>Filed by Alex Rivera (v1)</span></li>
+          <li><time>Dec 15, 9:47 AM</time><span>Researched by Claude: found the PO and spend approval link and 3 returned POs</span></li>
+          <li><time>Dec 15, 9:51 AM</time><span>Evaluated by Claude: Approve (Fit 5 · Value 4 · Risk 2)</span></li>
+          <li><time>Dec 15, 2:10 PM</time><span>Sam Ortiz commented on "warn me right there…"</span></li>
+          <li><time>Dec 16, 8:05 AM</time><span>Alex Rivera edited the request (v2): added freight and tax</span></li>
+          <li><time>Dec 16, 8:09 AM</time><span>Re-evaluated by Claude on v2: verdict unchanged</span></li>
+          <li><time>Dec 16, 8:30 AM</time><span>Morgan commented on "freight and tax…"</span></li>
+        </ol>
+      </details>
+    </div>
+
+    <!-- Comments rail -->
+    <aside class="rail" aria-labelledby="cH">
+      <h3 id="cH">Comments <span class="muted">2 threads</span><button type="button" id="addC">+ Comment</button></h3>
+
+      <div class="thread" id="t1">
+        <div class="quote" data-t="t1">"warn me right there, and don't let the PO be sent until someone…"</div>
+        <div class="c"><div class="av" style="background:#0891b2">SO</div><div><div class="hd"><b>Sam Ortiz</b><span>Developer · Dec 15</span></div><p>Warn, or actually block? Blocking means building an override for whoever holds approval rights.</p></div></div>
+        <div class="c"><div class="av" style="background:#ea580c">AR</div><div><div class="hd"><b>Alex Rivera</b><span>Dec 15</span></div><p>A warning plus a required reason would cover 90% of it for me.</p></div></div>
+        <button class="reply" type="button">Reply…</button>
+      </div>
+
+      <div class="thread" id="t2">
+        <div class="quote" data-t="t2">"freight and tax too, since that's usually what pushes us over"</div>
+        <div class="c"><div class="av" style="background:var(--accent);color:var(--accent-fg)">MA</div><div><div class="hd"><b>Morgan</b><span>Owner · Dec 16</span></div><p>Freight is often unknown until the vendor confirms. Could we use an estimate field?</p></div></div>
+        <button class="reply" type="button">Reply…</button>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<div class="mockbar">Mock 2 of 7 · Request detail · <button type="button" id="reset">Reset to Evaluated</button></div>
+
+<!-- Phone: actions pinned to the thumb -->
+<div class="dock" id="dock">
+  <div class="actions">
+    <button class="btn primary" data-act="proceed">Proceed</button>
+    <button class="btn" data-act="return">Return</button>
+    <button class="btn danger" data-act="reject">Reject</button>
+  </div>
+  <div class="hint">Proceed drafts an implementation prompt and decision cards.</div>
+</div>
+
+<dialog id="dlgReject"><form method="dialog">
+  <h2>Reject FR-118</h2>
+  <p>Alex gets this reason by email right away and can ask once for it to be reconsidered.</p>
+  <textarea id="rejReason" placeholder="Why it's declined…" required></textarea>
+  <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:10px"><input type="checkbox" checked> Save as precedent for future evaluations</label>
+  <div class="row"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok" style="background:var(--danger);border-color:var(--danger);color:#fff;box-shadow:none">Reject</button></div>
+</form></dialog>
+
+<dialog id="dlgReturn"><form method="dialog">
+  <h2>Return FR-118</h2>
+  <p>Send it back without a decision.</p>
+  <div class="opts">
+    <label class="opt"><input type="radio" name="to" checked><div>To Alex for more info<span>They get your question; status goes back to Submitted.</span></div></label>
+    <label class="opt"><input type="radio" name="to"><div>To Claude for more research<span>Your note guides the next research pass.</span></div></label>
+  </div>
+  <textarea placeholder="What's missing…"></textarea>
+  <div class="row"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok">Return</button></div>
+</form></dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  var root=document.documentElement,$=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+  function store(k,v){try{localStorage.setItem(k,v)}catch(_){}}
+
+  // Menu, mode, theme
+  var menu=$("#menu"),av=$("#avbtn");
+  av.onclick=function(e){e.stopPropagation();var o=menu.classList.toggle("open");av.setAttribute("aria-expanded",o)};
+  document.addEventListener("click",function(e){if(!menu.contains(e.target)){menu.classList.remove("open");av.setAttribute("aria-expanded","false")}});
+  function paint(){
+    var m=root.dataset.mode||"system",t=root.dataset.theme;
+    root.classList.toggle("dark",m==="dark"||(m==="system"&&matchMedia("(prefers-color-scheme: dark)").matches));
+    $$("#modeSeg button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.mode===m)});
+    $$("#themeSeg button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.themePick===t)});
+  }
+  $$("#modeSeg button").forEach(function(b){b.onclick=function(){root.dataset.mode=b.dataset.mode;store("wb-mode",b.dataset.mode);paint()}});
+  $$("#themeSeg button").forEach(function(b){b.onclick=function(){root.dataset.theme=b.dataset.themePick;store("wb-theme",b.dataset.themePick);paint()}});
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change",paint);
+  paint();
+
+  // Progress bar
+  var STAGES=["Submitted","Researched","Evaluated","Approved","In progress","Shipped"];
+  var CK='<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+  function setStatus(status,at){
+    var p=$("#progress"),declined=status==="Declined",shipped=status==="Shipped",i=STAGES.indexOf(declined?at:status);
+    p.className="progress"+(declined?" declined":shipped?" shipped":"");
+    $("#fill").style.width=((i+1)/STAGES.length*100)+"%";
+    $("#steps").innerHTML=STAGES.map(function(s,j){
+      var done=j<i||shipped,cur=j===i&&!shipped;
+      return '<div class="step'+(done?" done":"")+(cur?" cur":"")+'"'+(cur?' aria-current="step"':"")+'>'+(done?CK:CK.replace('class="ck"','class="ck" style="visibility:hidden"'))+'<span>'+(cur&&declined?"Declined":s)+'</span></div>';
+    }).join("");
+  }
+  setStatus("Evaluated");
+
+  // Anchored comments: tap highlight ↔ thread
+  function focusThread(id,fromRail){
+    $$(".thread,.anchor").forEach(function(n){n.classList.remove("hot")});
+    var t=$("#"+id),m=$('mark[data-t="'+id+'"]');t.classList.add("hot");m.classList.add("hot");
+    (fromRail?m:t).scrollIntoView({behavior:"smooth",block:"center"});
+  }
+  $$("mark.anchor").forEach(function(m){m.onclick=function(){focusThread(m.dataset.t,false)}});
+  $$(".thread .quote").forEach(function(q){q.onclick=function(){focusThread(q.dataset.t,true)}});
+  $("#addC").onclick=function(){toast("Select text in the request to anchor a comment")};
+
+  // Owner actions
+  function toast(msg){var t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},2600)}
+  function now(){return "Dec 18, "+new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}
+  function decide(html,logText){
+    $("#deskActions").style.display="none";$("#dock").classList.add("gone");
+    var d=$("#decided");d.innerHTML=html;d.classList.add("show");
+    var li=document.createElement("li");li.innerHTML="<time>"+now()+"</time><span>"+logText+"</span>";$("#log").appendChild(li);
+  }
+  $$("[data-act]").forEach(function(b){b.onclick=function(){
+    var a=b.dataset.act;
+    if(a==="proceed"){setStatus("Approved");decide('<b style="color:var(--ok)">Proceeded</b> by you just now. Claude is drafting the implementation prompt and decision cards…','Proceeded by Morgan → Approved');toast("Approved. Drafting implementation prompt…")}
+    if(a==="reject"){$("#dlgReject").showModal()}
+    if(a==="return"){$("#dlgReturn").showModal()}
+  }});
+  $("#dlgReject").addEventListener("close",function(){
+    if(this.returnValue!=="ok")return;var r=$("#rejReason").value||"No reason given";
+    setStatus("Declined","Evaluated");$("#declNote").textContent="Declined: "+r;
+    decide('<b style="color:var(--danger)">Rejected</b> by you just now. Alex has been emailed the reason.','Rejected by Morgan: "'+r.replace(/</g,"&lt;")+'"');toast("Declined. Alex notified.");
+  });
+  $("#dlgReturn").addEventListener("close",function(){
+    if(this.returnValue!=="ok")return;setStatus("Submitted");
+    decide('<b>Returned</b> by you just now. Waiting on Alex.','Returned by Morgan to Alex for more info');toast("Returned to Alex");
+  });
+  $("#reset").onclick=function(){location.reload()};
+})();
+</script>
+</body>
+</html>
